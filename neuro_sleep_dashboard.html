@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroSleep AI | Enterprise Sleep Intelligence Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        clinical: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        accent: {
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for clinical icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- ApexCharts for clinical graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .text-glow {
+            text-shadow: 0 0 10px rgba(14, 165, 233, 0.5);
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(14, 165, 233, 0.3);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(14, 165, 233, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300 min-h-screen">
+
+    <!-- ==================== AUTHENTICATION MODULE ==================== -->
+    <div id="auth-container" class="min-h-screen flex flex-col md:flex-row">
+        <!-- Left Side: Interactive Graphics -->
+        <div class="hidden md:flex md:w-1/2 bg-gradient-to-br from-slate-900 via-slate-950 to-clinical-900 text-white p-12 flex-col justify-between relative overflow-hidden">
+            <!-- Animated background grid -->
+            <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#0ea5e9_1px,transparent_1px)] [background-size:16px_16px]"></div>
+            
+            <div class="relative z-10 flex items-center gap-3">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-clinical-500 to-accent-500 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-clinical-500/30">N</div>
+                <span class="text-xl font-bold tracking-wider">NeuroSleep <span class="text-clinical-500 font-medium">AI</span></span>
+            </div>
+
+            <div class="relative z-10 my-auto max-w-lg">
+                <h1 class="text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight mb-4">
+                    AI-Powered <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-clinical-500 to-accent-500 text-glow">Sleep Intelligence</span>
+                </h1>
+                <p class="text-slate-400 text-lg mb-8">
+                    An enterprise clinical platform for automated sleep stage classification using multimodal EEG and ECG dynamics.
+                </p>
+                
+                <!-- Live simulated signal display -->
+                <div class="glass-card rounded-2xl p-6 border border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span>EEG Channel (F3-A2)</span>
+                        <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>Live</span>
+                    </div>
+                    <canvas id="login-eeg-canvas" class="w-full h-16 bg-slate-900/50 rounded-lg"></canvas>
+                    
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span>ECG Lead II</span>
+                        <span>72 BPM</span>
+                    </div>
+                    <canvas id="login-ecg-canvas" class="w-full h-16 bg-slate-900/50 rounded-lg"></canvas>
+                </div>
+            </div>
+
+            <div class="relative z-10 flex items-center justify-between border-t border-slate-800 pt-6 text-xs text-slate-400">
+                <div class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-clinical-500"></i> HIPAA Compliant</div>
+                <div class="flex items-center gap-2"><i class="fa-solid fa-lock text-clinical-500"></i> End-to-End Encrypted</div>
+            </div>
+        </div>
+
+        <!-- Right Side: Forms (Login / Register Toggle) -->
+        <div class="w-full md:w-1/2 flex items-center justify-center p-8 bg-slate-50 dark:bg-slate-950">
+            <div class="w-full max-w-md space-y-8">
+                <!-- Toggle Form Script Control -->
+                <div id="login-form-div">
+                    <div class="text-center md:text-left mb-8">
+                        <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white">Welcome back</h2>
+                        <p class="text-slate-500 dark:text-slate-400 mt-2">Access clinical dashboard and patient records</p>
+                    </div>
+
+                    <form class="space-y-6" onsubmit="handleLogin(event)">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">Email Address</label>
+                            <input type="email" required value="clinician@hospital.org" class="mt-1 block w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-clinical-500 focus:border-clinical-500 dark:text-white outline-none">
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center">
+                                <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">Password</label>
+                                <a href="#" class="text-xs font-semibold text-clinical-500 hover:underline">Forgot password?</a>
+                            </div>
+                            <input type="password" required value="demo1234" class="mt-1 block w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-clinical-500 focus:border-clinical-500 dark:text-white outline-none">
+                        </div>
+                        <div class="flex items-center">
+                            <input type="checkbox" id="remember-me" checked class="h-4 w-4 text-clinical-600 focus:ring-clinical-500 border-slate-300 rounded">
+                            <label for="remember-me" class="ml-2 text-sm text-slate-600 dark:text-slate-400">Remember this computer</label>
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-gradient-to-r from-clinical-600 to-clinical-500 hover:from-clinical-700 hover:to-clinical-600 text-white font-bold rounded-xl shadow-lg shadow-clinical-500/20 transition-all flex justify-center items-center gap-2">
+                            <span>Sign In</span> <i class="fa-solid fa-arrow-right text-sm"></i>
+                        </button>
+                    </form>
+
+                    <div class="mt-8 text-center text-sm text-slate-500">
+                        Don't have an account? <button onclick="toggleForm('register')" class="text-clinical-500 font-semibold hover:underline">Request Access</button>
+                    </div>
+                </div>
+
+                <div id="register-form-div" class="hidden">
+                    <div class="text-center md:text-left mb-8">
+                        <h2 class="text-3xl font-extrabold text-slate-900 dark:text-white">Register Account</h2>
+                        <p class="text-slate-500 dark:text-slate-400 mt-2">Request researcher or clinician credentials</p>
+                    </div>
+
+                    <form class="space-y-4" onsubmit="handleRegister(event)">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">Full Name</label>
+                            <input type="text" required placeholder="Dr. Sarah Connor" class="mt-1 block w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-clinical-500 focus:border-clinical-500 dark:text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">Organization / Hospital</label>
+                            <input type="text" required placeholder="Stanford Medical Center" class="mt-1 block w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-clinical-500 focus:border-clinical-500 dark:text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">Role</label>
+                            <select class="mt-1 block w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-clinical-500 focus:border-clinical-500 dark:text-white outline-none">
+                                <option>Clinical Researcher</option>
+                                <option>Sleep Laboratory Technician</option>
+                                <option>Neurologist / Physician</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">Email Address</label>
+                            <input type="email" required placeholder="sarah.c@medical.org" class="mt-1 block w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-clinical-500 focus:border-clinical-500 dark:text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">Password</label>
+                            <input type="password" required class="mt-1 block w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-clinical-500 focus:border-clinical-500 dark:text-white outline-none">
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-gradient-to-r from-accent-600 to-accent-500 text-white font-bold rounded-xl shadow-lg transition-all flex justify-center items-center gap-2">
+                            <span>Register Account</span> <i class="fa-solid fa-check text-sm"></i>
+                        </button>
+                    </form>
+
+                    <div class="mt-6 text-center text-sm text-slate-500">
+                        Already have credentials? <button onclick="toggleForm('login')" class="text-clinical-500 font-semibold hover:underline">Sign In</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==================== MAIN PLATFORM LAYOUT ==================== -->
+    <div id="main-layout" class="hidden flex h-screen overflow-hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-slate-900 text-slate-400 flex flex-col justify-between flex-shrink-0 relative z-30">
+            <div>
+                <!-- Brand logo -->
+                <div class="h-16 flex items-center gap-3 px-6 border-b border-slate-800">
+                    <div class="h-8 w-8 rounded-lg bg-gradient-to-tr from-clinical-500 to-accent-500 flex items-center justify-center text-white font-bold text-md shadow-lg shadow-clinical-500/20">N</div>
+                    <span class="text-md font-bold tracking-wider text-white">NeuroSleep <span class="text-clinical-500">AI</span></span>
+                </div>
+
+                <!-- Navigation links -->
+                <nav class="p-4 space-y-1.5">
+                    <button onclick="switchTab('dashboard')" class="nav-tab w-full flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all duration-150 text-slate-300 bg-slate-800/60 font-semibold text-sm">
+                        <i class="fa-solid fa-chart-pie text-clinical-500"></i> Dashboard
+                    </button>
+                    <button onclick="switchTab('patients')" class="nav-tab w-full flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all duration-150 hover:bg-slate-800 hover:text-white font-semibold text-sm">
+                        <i class="fa-solid fa-hospital-user text-slate-400"></i> Patients
+                    </button>
+                    <button onclick="switchTab('analysis')" class="nav-tab w-full flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all duration-150 hover:bg-slate-800 hover:text-white font-semibold text-sm">
+                        <i class="fa-solid fa-wave-square text-slate-400"></i> Sleep Analysis
+                    </button>
+                    <button onclick="switchTab('research')" class="nav-tab w-full flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all duration-150 hover:bg-slate-800 hover:text-white font-semibold text-sm">
+                        <i class="fa-solid fa-microscope text-slate-400"></i> Research Lab
+                    </button>
+                    <button onclick="switchTab('settings')" class="nav-tab w-full flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all duration-150 hover:bg-slate-800 hover:text-white font-semibold text-sm">
+                        <i class="fa-solid fa-sliders-h text-slate-400"></i> Settings
+                    </button>
+                </nav>
+            </div>
+
+            <!-- User details and quick toggles -->
+            <div class="p-4 border-t border-slate-800 space-y-4">
+                <!-- Theme Toggle -->
+                <div class="flex items-center justify-between text-xs font-semibold px-2">
+                    <span>Dark Mode</span>
+                    <button onclick="toggleTheme()" class="h-6 w-11 bg-slate-700 rounded-full p-0.5 transition-colors relative flex items-center outline-none">
+                        <span id="theme-indicator" class="h-5 w-5 bg-white rounded-full shadow-md transform translate-x-5 transition-transform"></span>
+                    </button>
+                </div>
+                
+                <div class="flex items-center gap-3 px-2">
+                    <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=100" class="h-10 w-10 rounded-xl object-cover ring-2 ring-slate-800" alt="Clinician Profile">
+                    <div>
+                        <div class="text-sm font-bold text-white leading-tight">Dr. Sarah Connor</div>
+                        <div class="text-xxs text-slate-500">Sleep Specialist</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Page Content Area -->
+        <main class="flex-grow flex flex-col min-w-0 bg-slate-50 dark:bg-slate-950 overflow-y-auto">
+            <!-- Top bar -->
+            <header class="h-16 border-b border-slate-200 dark:border-slate-900 bg-white/70 dark:bg-slate-950/70 backdrop-blur-md flex items-center justify-between px-8 flex-shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                    <h2 id="current-page-title" class="text-lg font-bold">Dashboard</h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <!-- Notifications -->
+                    <button class="h-10 w-10 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-900 text-slate-600 dark:text-slate-300 relative flex items-center justify-center">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="absolute top-2.5 right-2.5 h-2.5 w-2.5 bg-clinical-500 rounded-full"></span>
+                    </button>
+                    <!-- Help -->
+                    <button class="h-10 w-10 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-900 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+                        <i class="fa-regular fa-question-circle"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Layout Subpages -->
+            <div class="p-8 space-y-8 flex-grow">
+
+                <!-- ==================== SUBPAGE: DASHBOARD ==================== -->
+                <div id="subpage-dashboard" class="subpage space-y-8">
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="glass-card rounded-2xl p-6 shadow-sm flex items-center justify-between">
+                            <div class="space-y-2">
+                                <span class="text-xs font-semibold text-slate-400">Total Sleep Studies</span>
+                                <div class="text-3xl font-extrabold tracking-tight">1,482</div>
+                                <div class="text-xs text-emerald-500 font-semibold"><i class="fa-solid fa-arrow-up text-xxs"></i> +12% this month</div>
+                            </div>
+                            <div class="h-12 w-12 rounded-xl bg-clinical-500/10 flex items-center justify-center text-clinical-500"><i class="fa-solid fa-folder-open text-xl"></i></div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 shadow-sm flex items-center justify-between">
+                            <div class="space-y-2">
+                                <span class="text-xs font-semibold text-slate-400">Active Patients</span>
+                                <div class="text-3xl font-extrabold tracking-tight">84</div>
+                                <div class="text-xs text-emerald-500 font-semibold"><i class="fa-solid fa-arrow-up text-xxs"></i> +4 new today</div>
+                            </div>
+                            <div class="h-12 w-12 rounded-xl bg-accent-500/10 flex items-center justify-center text-accent-500"><i class="fa-solid fa-user-check text-xl"></i></div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 shadow-sm flex items-center justify-between">
+                            <div class="space-y-2">
+                                <span class="text-xs font-semibold text-slate-400">Average Efficiency</span>
+                                <div class="text-3xl font-extrabold tracking-tight">81.4%</div>
+                                <div class="text-xs text-slate-400 font-semibold">Standard Healthy Range</div>
+                            </div>
+                            <div class="h-12 w-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500"><i class="fa-solid fa-heart-pulse text-xl"></i></div>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-6 shadow-sm flex items-center justify-between">
+                            <div class="space-y-2">
+                                <span class="text-xs font-semibold text-slate-400">AI Accuracy Benchmark</span>
+                                <div class="text-3xl font-extrabold tracking-tight">80.87%</div>
+                                <div class="text-xs text-indigo-500 font-semibold"><i class="fa-solid fa-shield text-xxs"></i> Within 5% SOTA</div>
+                            </div>
+                            <div class="h-12 w-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-500"><i class="fa-solid fa-brain text-xl"></i></div>
+                        </div>
+                    </div>
+
+                    <!-- Layout: Left (Upload / predictions) & Right (Hypnogram Summary) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-1 space-y-8">
+                            <!-- Drag & Drop Signal Upload -->
+                            <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                                <h3 class="font-bold text-md flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-up text-clinical-500"></i> Signal Upload (EDF / CSV)</h3>
+                                <div id="drop-zone" class="border-2 border-dashed border-slate-300 dark:border-slate-800 rounded-xl p-8 text-center hover:border-clinical-500 hover:bg-slate-100/30 dark:hover:bg-slate-900/30 transition-all cursor-pointer">
+                                    <i class="fa-regular fa-file-audio text-4xl text-slate-300 dark:text-slate-700 mb-3"></i>
+                                    <p class="text-xs font-bold mb-1">Drag and drop raw sleep recordings here</p>
+                                    <p class="text-xxs text-slate-400">Accepts .EDF, .CSV, .MAT files</p>
+                                </div>
+                                <button onclick="triggerSimulatedAnalysis()" class="w-full py-2.5 bg-clinical-600 hover:bg-clinical-500 text-white font-bold rounded-xl transition-all shadow-md flex justify-center items-center gap-2 text-sm">
+                                    <i class="fa-solid fa-bolt"></i> Run AI Diagnostics
+                                </button>
+                            </div>
+
+                            <!-- Real-time Prediction Display -->
+                            <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-bold text-md">AI Sleep Classifier</h3>
+                                    <span class="text-xxs font-semibold bg-clinical-500/10 text-clinical-500 px-2 py-0.5 rounded-full">Active Epoch</span>
+                                </div>
+                                <div class="text-center py-6 bg-slate-900/5 dark:bg-slate-900/40 rounded-xl">
+                                    <div class="text-xxs font-semibold text-slate-400 uppercase tracking-widest">Predicted Stage</div>
+                                    <div id="predict-stage-display" class="text-4xl font-black text-clinical-500 tracking-tight my-2">REM</div>
+                                    <div class="flex justify-center items-center gap-1.5 text-xs font-bold text-emerald-500">
+                                        <i class="fa-solid fa-circle-check"></i> <span id="predict-conf-display">94% Confidence</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sleep hypnogram / distribution summaries -->
+                        <div class="lg:col-span-2 space-y-8">
+                            <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-bold text-md">Sleep Stage Distribution (Hypnogram Overview)</h3>
+                                    <button class="text-xs text-clinical-500 font-semibold hover:underline">Export Patient Report</button>
+                                </div>
+                                <div id="hypnogram-chart" class="w-full h-80"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUBPAGE: PATIENTS ==================== -->
+                <div id="subpage-patients" class="subpage hidden space-y-8">
+                    <!-- Search / Filters -->
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white dark:bg-slate-900/20 border border-slate-200 dark:border-slate-900 rounded-2xl p-4">
+                        <div class="relative w-full sm:w-80">
+                            <input type="text" placeholder="Search patient name, ID..." class="w-full pl-10 pr-4 py-2.5 bg-slate-100/50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl outline-none focus:ring-2 focus:ring-clinical-500 dark:text-white text-sm">
+                            <i class="fa-solid fa-search absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                        </div>
+                        <div class="flex items-center gap-3 w-full sm:w-auto">
+                            <select class="w-full sm:w-40 px-4 py-2.5 bg-slate-100/50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl text-sm outline-none">
+                                <option>Filter by Status</option>
+                                <option>Completed</option>
+                                <option>Pending Analysis</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Patients Table -->
+                    <div class="glass-card rounded-2xl overflow-hidden shadow-sm border border-slate-200 dark:border-slate-900">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-100/60 dark:bg-slate-900/40 text-xs font-bold text-slate-400 border-b border-slate-200 dark:border-slate-900">
+                                    <tr>
+                                        <th class="p-5">Patient ID</th>
+                                        <th class="p-5">Name</th>
+                                        <th class="p-5">Age / Gender</th>
+                                        <th class="p-5">Study Date</th>
+                                        <th class="p-5">Stage Distribution</th>
+                                        <th class="p-5">Status</th>
+                                        <th class="p-5 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 dark:divide-slate-900">
+                                    <tr>
+                                        <td class="p-5 font-bold">#NS-8041</td>
+                                        <td class="p-5">
+                                            <div class="font-bold text-slate-900 dark:text-white">John Connor</div>
+                                            <div class="text-xs text-slate-400">john.c@resistance.org</div>
+                                        </td>
+                                        <td class="p-5">35 / Male</td>
+                                        <td class="p-5">July 1, 2026</td>
+                                        <td class="p-5">
+                                            <div class="flex h-3 w-28 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+                                                <div class="h-full bg-blue-500 w-1/4"></div>
+                                                <div class="h-full bg-teal-500 w-1/3"></div>
+                                                <div class="h-full bg-amber-500 w-1/6"></div>
+                                                <div class="h-full bg-rose-500 w-1/4"></div>
+                                            </div>
+                                        </td>
+                                        <td class="p-5"><span class="text-xxs font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full">Completed</span></td>
+                                        <td class="p-5 text-right space-x-2">
+                                            <button class="h-8 w-8 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-clinical-500" title="AI Sleep Analysis"><i class="fa-solid fa-wave-square"></i></button>
+                                            <button class="h-8 w-8 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-400" title="Clinical Report"><i class="fa-solid fa-file-pdf"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-5 font-bold">#NS-8042</td>
+                                        <td class="p-5">
+                                            <div class="font-bold text-slate-900 dark:text-white">Sarah Jenkins</div>
+                                            <div class="text-xs text-slate-400">sarah.j@clinic.net</div>
+                                        </td>
+                                        <td class="p-5">42 / Female</td>
+                                        <td class="p-5">June 29, 2026</td>
+                                        <td class="p-5">
+                                            <div class="flex h-3 w-28 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+                                                <div class="h-full bg-blue-500 w-1/5"></div>
+                                                <div class="h-full bg-teal-500 w-2/5"></div>
+                                                <div class="h-full bg-amber-500 w-1/5"></div>
+                                                <div class="h-full bg-rose-500 w-1/5"></div>
+                                            </div>
+                                        </td>
+                                        <td class="p-5"><span class="text-xxs font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full">Pending AI Staging</span></td>
+                                        <td class="p-5 text-right space-x-2">
+                                            <button class="h-8 w-8 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-clinical-500" title="AI Sleep Analysis"><i class="fa-solid fa-wave-square"></i></button>
+                                            <button class="h-8 w-8 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg text-slate-400" title="Clinical Report"><i class="fa-solid fa-file-pdf"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUBPAGE: SLEEP ANALYSIS ==================== -->
+                <div id="subpage-analysis" class="subpage hidden space-y-8">
+                    <!-- Real-Time Signal Viewer -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Left pane: Signal Oscillations -->
+                        <div class="lg:col-span-2 glass-card rounded-2xl p-6 shadow-sm space-y-6">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-md">Clinical Waveform Monitor</h3>
+                                <div class="flex items-center gap-2">
+                                    <button id="btn-signal-start" onclick="toggleSignalSimulation(true)" class="px-3.5 py-1.5 bg-clinical-600 hover:bg-clinical-500 text-white text-xs font-bold rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-play"></i> Start Monitor</button>
+                                    <button id="btn-signal-pause" onclick="toggleSignalSimulation(false)" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-pause"></i> Pause</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Continuous Waveform Canvases -->
+                            <div class="space-y-4">
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+                                        <span>EEG: Channel F3-A2 (Frontal Oscillation)</span>
+                                        <span class="text-xxs font-bold bg-slate-800 px-2 py-0.5 rounded text-slate-300">200 Hz</span>
+                                    </div>
+                                    <canvas id="live-eeg-canvas" class="w-full h-32 bg-slate-950 rounded-xl border border-slate-900"></canvas>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+                                        <span>ECG: Lead II (Heart Rhythm)</span>
+                                        <span class="text-xxs font-bold bg-slate-800 px-2 py-0.5 rounded text-slate-300">R-Peaks Enabled</span>
+                                    </div>
+                                    <canvas id="live-ecg-canvas" class="w-full h-32 bg-slate-950 rounded-xl border border-slate-900"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right pane: Feature extraction / analytics -->
+                        <div class="lg:col-span-1 space-y-8">
+                            <!-- Feature Dials & Importance -->
+                            <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                                <h3 class="font-bold text-md">Feature Extraction (Active Epoch)</h3>
+                                <div class="space-y-3.5">
+                                    <div class="flex justify-between items-center text-sm border-b border-slate-100 dark:border-slate-900 pb-2">
+                                        <span class="text-slate-400 font-semibold"><i class="fa-solid fa-bolt text-xs text-amber-500 mr-2"></i> EEG Delta Power</span>
+                                        <span class="font-bold">0.5752</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-sm border-b border-slate-100 dark:border-slate-900 pb-2">
+                                        <span class="text-slate-400 font-semibold"><i class="fa-solid fa-chart-line text-xs text-clinical-500 mr-2"></i> EEG Delta Entropy</span>
+                                        <span class="font-bold">0.4092</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-sm border-b border-slate-100 dark:border-slate-900 pb-2">
+                                        <span class="text-slate-400 font-semibold"><i class="fa-solid fa-heart-pulse text-xs text-rose-500 mr-2"></i> ECG VLF Power</span>
+                                        <span class="font-bold">0.1340</span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-sm pb-2">
+                                        <span class="text-slate-400 font-semibold"><i class="fa-solid fa-compass text-xs text-accent-500 mr-2"></i> ECG SD Ratio</span>
+                                        <span class="font-bold">0.1162</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUBPAGE: RESEARCH ==================== -->
+                <div id="subpage-research" class="subpage hidden space-y-8">
+                    <!-- Research metrics and confusion matrix -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-1 glass-card rounded-2xl p-6 shadow-sm space-y-6">
+                            <h3 class="font-bold text-md">Performance Metrics</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1.5">
+                                        <span class="font-semibold text-slate-400">SVM Accuracy</span>
+                                        <span class="font-bold">80.87%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                                        <div class="bg-clinical-500 h-full rounded-full" style="width: 80.87%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1.5">
+                                        <span class="font-semibold text-slate-400">F1-Macro Score</span>
+                                        <span class="font-bold">76.59%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                                        <div class="bg-accent-500 h-full rounded-full" style="width: 76.59%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1.5">
+                                        <span class="font-semibold text-slate-400">Cohen's Kappa</span>
+                                        <span class="font-bold">0.7518</span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                                        <div class="bg-indigo-500 h-full rounded-full" style="width: 75.18%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Confusion Matrix -->
+                        <div class="lg:col-span-2 glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                            <h3 class="font-bold text-md">Confusion Matrix (Normalized %)</h3>
+                            <div class="grid grid-cols-6 gap-2 text-center text-xs font-semibold">
+                                <div></div>
+                                <div class="text-slate-400 font-bold">W</div>
+                                <div class="text-slate-400 font-bold">N1</div>
+                                <div class="text-slate-400 font-bold">N2</div>
+                                <div class="text-slate-400 font-bold">N3</div>
+                                <div class="text-slate-400 font-bold">REM</div>
+
+                                <div class="text-slate-400 font-bold text-left self-center">W</div>
+                                <div class="bg-clinical-600 text-white p-3 rounded-lg font-bold">88</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">8</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">2</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">1</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">1</div>
+
+                                <div class="text-slate-400 font-bold text-left self-center">N1</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">35</div>
+                                <div class="bg-clinical-500 text-white p-3 rounded-lg font-bold">40</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">20</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">0</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">5</div>
+
+                                <div class="text-slate-400 font-bold text-left self-center">N2</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">4</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">10</div>
+                                <div class="bg-clinical-600 text-white p-3 rounded-lg font-bold">72</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">6</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">8</div>
+
+                                <div class="text-slate-400 font-bold text-left self-center">N3</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">1</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">0</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">11</div>
+                                <div class="bg-clinical-600 text-white p-3 rounded-lg font-bold">86</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">2</div>
+
+                                <div class="text-slate-400 font-bold text-left self-center">REM</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">10</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">5</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">15</div>
+                                <div class="bg-slate-100 dark:bg-slate-900 p-3 rounded-lg">3</div>
+                                <div class="bg-clinical-600 text-white p-3 rounded-lg font-bold">67</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUBPAGE: SETTINGS ==================== -->
+                <div id="subpage-settings" class="subpage hidden space-y-8">
+                    <div class="glass-card rounded-2xl p-8 max-w-2xl mx-auto shadow-sm space-y-6">
+                        <h3 class="font-bold text-lg border-b border-slate-100 dark:border-slate-900 pb-4">Clinical Platform Settings</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between py-2">
+                                <div>
+                                    <div class="font-bold">Multimodal Sync</div>
+                                    <div class="text-xs text-slate-400">Align EEG and ECG clocks automatically</div>
+                                </div>
+                                <input type="checkbox" checked class="h-4 w-4 text-clinical-600">
+                            </div>
+                            <div class="flex items-center justify-between py-2">
+                                <div>
+                                    <div class="font-bold">Model Selection</div>
+                                    <div class="text-xs text-slate-400">Toggle between SVM, Random Forest, or k-NN</div>
+                                </div>
+                                <select class="px-3 py-1.5 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg text-sm">
+                                    <option>SVM Classifier (Best)</option>
+                                    <option>Random Forest</option>
+                                    <option>k-NN Classifier</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between py-2">
+                                <div>
+                                    <div class="font-bold">Security & Audit Trail</div>
+                                    <div class="text-xs text-slate-400">Record diagnostic history and accesses</div>
+                                </div>
+                                <input type="checkbox" checked class="h-4 w-4 text-clinical-600">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // Form view toggler
+        function toggleForm(type) {
+            if (type === 'login') {
+                document.getElementById('login-form-div').classList.remove('hidden');
+                document.getElementById('register-form-div').classList.add('hidden');
+            } else {
+                document.getElementById('login-form-div').classList.add('hidden');
+                document.getElementById('register-form-div').classList.remove('hidden');
+            }
+        }
+
+        // Handle simulated Login
+        function handleLogin(e) {
+            e.preventDefault();
+            document.getElementById('auth-container').classList.add('hidden');
+            document.getElementById('main-layout').classList.remove('hidden');
+            initializeMainDashboard();
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            alert("Registration request submitted to Admin approval.");
+            toggleForm('login');
+        }
+
+        // Navigation controls
+        function switchTab(tabId) {
+            document.querySelectorAll('.subpage').forEach(page => page.classList.add('hidden'));
+            document.getElementById(`subpage-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('text-slate-300', 'bg-slate-800/60');
+                btn.classList.add('hover:bg-slate-800', 'hover:text-white');
+                const icon = btn.querySelector('i');
+                icon.className = icon.className.replace('text-clinical-500', 'text-slate-400');
+            });
+
+            // Make clicked tab active
+            const activeBtn = event.currentTarget;
+            activeBtn.classList.add('text-slate-300', 'bg-slate-800/60');
+            activeBtn.classList.remove('hover:bg-slate-800', 'hover:text-white');
+            const icon = activeBtn.querySelector('i');
+            icon.className = icon.className.replace('text-slate-400', 'text-clinical-500');
+
+            // Update title
+            document.getElementById('current-page-title').innerText = activeBtn.innerText.trim();
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const indicator = document.getElementById('theme-indicator');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                indicator.classList.remove('translate-x-5');
+            } else {
+                html.classList.add('dark');
+                indicator.classList.add('translate-x-5');
+            }
+        }
+
+        // --- Simulated Medical Waveform monitor on HTML5 Canvases ---
+        let simActive = false;
+        let loginSimActive = true;
+        let animIdLogin, animIdLive;
+        
+        function drawSinusoid(canvasId, frequency, phaseShift, amplitude, noiseLevel) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            // Adjust to parent sizes
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            
+            const w = rect.width;
+            const h = rect.height;
+            
+            ctx.clearRect(0, 0, w, h);
+            ctx.strokeStyle = '#0ea5e9';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            
+            for (let x = 0; x < w; x++) {
+                const angle = (x / w) * Math.PI * 2 * frequency + phaseShift;
+                const noise = (Math.random() - 0.5) * noiseLevel;
+                const y = (h / 2) + Math.sin(angle) * amplitude + noise;
+                
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        // Draw custom QRS complex (ECG Beat)
+        function drawECG(canvasId, timeOffset) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            
+            const w = rect.width;
+            const h = rect.height;
+            
+            ctx.clearRect(0, 0, w, h);
+            ctx.strokeStyle = '#14b8a6';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            
+            for (let x = 0; x < w; x++) {
+                // Heart beat period
+                const period = 120;
+                const t = (x + timeOffset) % period;
+                let val = 0;
+                
+                if (t > 40 && t < 45) val = 0.1; // P wave
+                else if (t >= 45 && t < 48) val = -0.15; // Q
+                else if (t >= 48 && t < 51) val = 1.0; // R
+                else if (t >= 51 && t < 54) val = -0.3; // S
+                else if (t >= 54 && t < 62) val = 0.25; // T wave
+                
+                const noise = (Math.random() - 0.5) * 0.05;
+                const y = (h / 2) - val * (h * 0.35) + noise * h;
+                
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        let loginPhase = 0;
+        function animateLoginSignals() {
+            if (!loginSimActive) return;
+            drawSinusoid('login-eeg-canvas', 18, loginPhase, 15, 3);
+            drawECG('login-ecg-canvas', loginPhase);
+            loginPhase += 0.8;
+            animIdLogin = requestAnimationFrame(animateLoginSignals);
+        }
+
+        // --- Continuous Real Signal Playback ---
+        let realEEG = [];
+        let realECG = [];
+        let signalIndex = 0;
+
+        async function loadRealSignals() {
+            try {
+                const response = await fetch('/api/signals');
+                const data = await response.json();
+                if (data.status === 'success') {
+                    realEEG = data.eeg;
+                    realECG = data.ecg;
+                    console.log("Real signals loaded from server.");
+                }
+            } catch (e) {
+                console.log("Error fetching signals, using synthetic fallback:", e);
+            }
+        }
+
+        // Draw live signal on Canvas
+        function drawLiveSignal(canvasId, signalArray, color) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            
+            const w = rect.width;
+            const h = rect.height;
+            
+            ctx.clearRect(0, 0, w, h);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            
+            const displayLength = 400; // number of samples to show
+            if (signalArray.length === 0) {
+                // Fallback synthetic wave
+                for (let x = 0; x < w; x++) {
+                    const y = (h / 2) + Math.sin((x / w) * Math.PI * 2 * 10 + livePhase) * 15;
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+            } else {
+                for (let x = 0; x < w; x++) {
+                    const dataIdx = (signalIndex + Math.floor((x / w) * displayLength)) % signalArray.length;
+                    const val = signalArray[dataIdx];
+                    
+                    let normVal = 0;
+                    if (canvasId.includes('eeg')) {
+                        normVal = val * 5e5 * (h * 0.4); // Scale EEG
+                    } else {
+                        normVal = val * (h * 0.35); // Scale ECG
+                    }
+                    
+                    normVal = Math.max(-h/2, Math.min(h/2, normVal));
+                    const y = (h / 2) - normVal;
+                    
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+            }
+            ctx.stroke();
+        }
+
+        let livePhase = 0;
+        function animateLiveSignals() {
+            if (!simActive) return;
+            drawLiveSignal('live-eeg-canvas', realEEG, '#0ea5e9');
+            drawLiveSignal('live-ecg-canvas', realECG, '#14b8a6');
+            signalIndex = (signalIndex + 2) % (realEEG.length || 1);
+            livePhase += 0.1;
+            animIdLive = requestAnimationFrame(animateLiveSignals);
+        }
+
+        function toggleSignalSimulation(active) {
+            simActive = active;
+            if (active) {
+                document.getElementById('btn-signal-start').classList.add('bg-emerald-600');
+                animateLiveSignals();
+            } else {
+                document.getElementById('btn-signal-start').classList.remove('bg-emerald-600');
+                cancelAnimationFrame(animIdLive);
+            }
+        }
+
+        // Initialize Charts
+        let hypnogramChart;
+        async function initializeMainDashboard() {
+            loginSimActive = false;
+            cancelAnimationFrame(animIdLogin);
+            
+            // Load real signals from backend
+            await loadRealSignals();
+            
+            // Hypnogram chart setup using ApexCharts
+            const options = {
+                chart: {
+                    type: 'area',
+                    height: 320,
+                    toolbar: { show: false },
+                    animations: { enabled: true }
+                },
+                series: [{
+                    name: 'Sleep Stage',
+                    data: [4, 4, 3, 2, 2, 1, 0, 0, 1, 2, 3, 4, 3, 2, 2, 1, 0, 0, 4, 4]
+                }],
+                xaxis: {
+                    categories: ['11PM', '11:30PM', '12AM', '12:30AM', '1AM', '1:30AM', '2AM', '2:30AM', '3AM', '3:30AM', '4AM', '4:30AM', '5AM', '5:30AM', '6AM', '6:30AM', '7AM', '7:30AM', '8AM', '8:30AM'],
+                    labels: { style: { colors: '#94a3b8' } }
+                },
+                yaxis: {
+                    categories: ['REM', 'N3', 'N2', 'N1', 'Wake'],
+                    labels: {
+                        formatter: function(val) {
+                            const stages = ['Wake', 'N1', 'N2', 'N3', 'REM'];
+                            return stages[val] || '';
+                        },
+                        style: { colors: '#94a3b8' }
+                    }
+                },
+                stroke: { curve: 'stepline', width: 3 },
+                colors: ['#0ea5e9'],
+                fill: {
+                    type: 'gradient',
+                    gradient: { shadeIntensity: 1, opacityFrom: 0.3, opacityTo: 0.05 }
+                },
+                grid: { borderColor: 'rgba(148, 163, 184, 0.1)' }
+            };
+
+            hypnogramChart = new ApexCharts(document.querySelector("#hypnogram-chart"), options);
+            hypnogramChart.render();
+            
+            // Auto start signal monitor
+            toggleSignalSimulation(true);
+        }
+
+        // Setup Drag and Drop Event Handlers
+        document.addEventListener("DOMContentLoaded", () => {
+            const dropZone = document.getElementById("drop-zone");
+            if (dropZone) {
+                dropZone.addEventListener("dragover", (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add("border-clinical-500", "bg-slate-100/30", "dark:bg-slate-900/30");
+                });
+                
+                dropZone.addEventListener("dragleave", () => {
+                    dropZone.classList.remove("border-clinical-500", "bg-slate-100/30", "dark:bg-slate-900/30");
+                });
+                
+                dropZone.addEventListener("drop", async (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove("border-clinical-500", "bg-slate-100/30", "dark:bg-slate-900/30");
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        await uploadAndAnalyze(files[0]);
+                    }
+                });
+
+                dropZone.addEventListener("click", () => {
+                    const input = document.createElement("input");
+                    input.type = "file";
+                    input.accept = ".csv,.edf,.txt";
+                    input.onchange = async (e) => {
+                        if (e.target.files.length > 0) {
+                            await uploadAndAnalyze(e.target.files[0]);
+                        }
+                    };
+                    input.click();
+                });
+            }
+        });
+
+        async function uploadAndAnalyze(file) {
+            const formData = new FormData();
+            formData.append("file", file);
+            
+            try {
+                const response = await fetch("/api/analyze", {
+                    method: "POST",
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    const err = await response.json();
+                    alert(`Analysis Failed: ${err.message || 'Unknown error'}`);
+                    return;
+                }
+                
+                const data = await response.json();
+                console.log("Analysis Result:", data);
+                
+                // 1. Update Predicted stage and confidence
+                const stage = data.active_epoch.stage;
+                const conf = data.active_epoch.confidence;
+                const colors = {
+                    "Wake": "#ef4444",
+                    "N1": "#f59e0b",
+                    "N2": "#10b981",
+                    "N3": "#3b82f6",
+                    "REM": "#8b5cf6"
+                };
+                
+                document.getElementById('predict-stage-display').innerText = stage;
+                document.getElementById('predict-stage-display').style.color = colors[stage] || "#0ea5e9";
+                document.getElementById('predict-conf-display').innerText = `${conf}% Confidence`;
+                
+                // 2. Update KPI cards
+                // Sleep Efficiency Card (3rd card)
+                document.querySelectorAll(".glass-card .text-3xl")[2].innerText = `${data.sleep_efficiency}%`;
+                
+                // 3. Update Hypnogram Chart with real predictions!
+                if (hypnogramChart) {
+                    hypnogramChart.updateSeries([{
+                        name: 'Sleep Stage',
+                        data: data.hypnogram
+                    }]);
+                    
+                    const categories = Array.from({length: data.total_epochs}, (_, i) => `Ep ${i+1}`);
+                    hypnogramChart.updateOptions({
+                        xaxis: { categories: categories }
+                    });
+                }
+                
+                alert("Sleep analysis complete! Hypnogram and statistics updated successfully.");
+                
+            } catch (e) {
+                alert(`Error communicating with backend: ${e}`);
+            }
+        }
+
+        // Simulated file analysis fallback triggers
+        function triggerSimulatedAnalysis() {
+            alert("No file selected. Please drag and drop a feature CSV to run real AI predictions.");
+        }
+
+        // Start Auth signal visualizers instantly
+        animateLoginSignals();
+    </script>
+</body>
+</html>

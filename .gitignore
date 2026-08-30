@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/ISRUC_S3/preprocessed/
+data/ISRUC_S3/*.pkl
+data/ISRUC_S3/RawData/
+features_csv/
+data/ISRUC_S3/features_csv/
